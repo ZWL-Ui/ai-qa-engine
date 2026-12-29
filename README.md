@@ -53,32 +53,7 @@ AI 根因命中率   : 100.00%
 
 ## 核心架构与流程图（Mermaid，GitHub 原生渲染）
 
-### 图 1 · 管线全景：三 Agent 编队 + 确定性内核
-
-```mermaid
-flowchart TD
-    REQ[("需求文档<br/>waitlist_req.md")] --> CG["① casegen<br/>用例生成 Agent"]
-    CG --> CASES["generated_cases.json<br/>16 条结构化用例"]
-    CASES --> REVIEW{"人工评审<br/>manual_decisions.json"}
-    REVIEW -->|"驳回 1 条（TC-016）"| FINAL["final_cases.json<br/>15 条执行集"]
-    FINAL --> RUNNER["② runner<br/>确定性执行器<br/>7 种断言原语"]
-    RUNNER <--> SUT[("SUT<br/>候补领域服务<br/>状态机 + 消息流水")]
-    RUNNER --> RESULTS["results.json<br/>junit.xml"]
-    RESULTS --> HASFAIL{"存在失败？"}
-    HASFAIL -->|"否（healthy）"| REPORTER["④ reporter<br/>报告 Agent"]
-    HASFAIL -->|"是（buggy）"| TRIAGE["③ triage<br/>失败聚类 + 根因 Agent"]
-    TRIAGE --> REPORTER
-    LLM[("LLM Provider 双通道<br/>Mock / OpenAI Compat")] -.->|"Prompt"| CG
-    LLM -.->|"仅失败时调用"| TRIAGE
-    LLM -.->|"叙事层"| REPORTER
-    REPORTER --> OUT["report.md · triage.md"]
-    OUT --> VERIFY["verification<br/>26 项验收检查"]
-    VERIFY -->|"退出码 0/1"| CI["CI 门禁"]
-```
-
-实线 = 数据流；虚线 = LLM 调用。triage 仅在有失败时被调用（healthy 场景零 LLM 分析调用）。
-
-### 图 2 · 候补状态机：SUT 的完整业务规则
+### 图 1 · 候补状态机：SUT 的完整业务规则
 
 ```mermaid
 stateDiagram-v2
@@ -112,7 +87,7 @@ stateDiagram-v2
 
 7 状态 × 15 条流转，每条标注消息 type；**只有状态 2 才生成订单**——状态与订单强一致是资金链路类需求的验收红线。
 
-### 图 3 · 端到端时序：一次 buggy 运行的完整交互
+### 图 2 · 端到端时序：一次 buggy 运行的完整交互
 
 ```mermaid
 sequenceDiagram
@@ -149,7 +124,7 @@ sequenceDiagram
     P->>P: verification：26 项验收 → 退出码 0
 ```
 
-### 图 4 · 故障演练闭环：根因命中率的度量原理
+### 图 3 · 故障演练闭环：根因命中率的度量原理
 
 ```mermaid
 flowchart LR
@@ -165,7 +140,7 @@ flowchart LR
 
 注入**已知**缺陷，使「AI 根因是否命中」可机器判定——这是根因命中率指标的基础，也天然适配 AI 自动修复能力的质量评测。
 
-### 图 5 · LLM 双通道：离线可复现 / 真实模型可插拔
+### 图 4 · LLM 双通道：离线可复现 / 真实模型可插拔
 
 ```mermaid
 flowchart TB
@@ -181,7 +156,7 @@ flowchart TB
     G -->|"reporter"| J["结论摘要<br/>统计数字不进 LLM"]
 ```
 
-> 更多图（核心类图 / CI 门禁 / 行业演进）与完整图例说明见 [docs/13-流程图集.md](docs/13-流程图集.md)。
+> 更多图（管线全景 / 核心类图 / CI 门禁 / 行业演进）与完整图例说明见 [docs/13-流程图集.md](docs/13-流程图集.md)。
 
 ## 接入真实 LLM（可选）
 
