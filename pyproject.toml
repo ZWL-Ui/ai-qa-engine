@@ -1,0 +1,24 @@
+[project]
+name = "aitestlab"
+version = "0.1.0"
+description = "AI 驱动测试演示：用例生成 / 执行辅助 / 结果分析与报告（轻量、离线可跑、可接任意 OpenAI 兼容模型）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["ai", "testing", "qa", "llm", "test-automation", "demo"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

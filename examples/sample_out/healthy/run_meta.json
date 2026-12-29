@@ -1,0 +1,8 @@
+{
+  "scenario": "healthy",
+  "provider": "mock",
+  "bug": "无",
+  "generated_at": "2026-12-29 14:08:37",
+  "requirement": "assets/requirements/waitlist_req.md",
+  "review": "assets/review/manual_decisions.json"
+}
