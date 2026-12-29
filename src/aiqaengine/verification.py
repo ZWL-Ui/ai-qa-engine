@@ -1,4 +1,4 @@
-"""验收检查：判定 demo 输出是否满足验收标准（scripts/verify_demo.py 与 pytest 共用）。"""
+"""验收检查：判定 outputs 产物是否满足验收标准（scripts/verify.py 与 pytest 共用）。"""
 from __future__ import annotations
 
 import json

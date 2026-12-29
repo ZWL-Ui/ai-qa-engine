@@ -9,7 +9,7 @@ from pathlib import Path
 from .agents.casegen import generate_cases
 from .agents.reporter import build_report
 from .agents.triage import triage_failures
-from .demo_bugs import patch_confirm_ignore_deadline
+from .fault_injection import patch_confirm_ignore_deadline
 from .paths import REQUIREMENTS_DIR, REVIEW_DIR
 from .runner import results_to_jsonable, run_cases, write_junit
 
@@ -21,7 +21,7 @@ def _read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def run_pipeline(*, scenario="healthy", out_dir="demo_out", provider=None):
+def run_pipeline(*, scenario="healthy", out_dir="outputs", provider=None):
     """跑一次完整管线，产物写入 out_dir/scenario/。
 
     healthy：无缺陷，15/15 通过；
@@ -36,7 +36,7 @@ def run_pipeline(*, scenario="healthy", out_dir="demo_out", provider=None):
     bug_name = "无"
     restore = None
     if scenario == "buggy":
-        bug_name = "confirm 忽略 15 分钟确认截止校验（演示注入）"
+        bug_name = "confirm 忽略 15 分钟确认截止校验（故障演练注入）"
         restore = patch_confirm_ignore_deadline()
 
     try:

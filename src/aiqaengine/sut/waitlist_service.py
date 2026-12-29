@@ -1,4 +1,4 @@
-"""计时任务候补领域服务 —— 演示用被测对象（SUT）。
+"""计时任务候补领域服务 —— 参考被测对象（SUT）。
 
 业务规则：与真实灵活用工平台「计时任务候补」同构的简化实现，代码全新编写、不含任何生产代码。
 
@@ -199,7 +199,7 @@ class WaitlistService:
         return rec
 
     def _check_deadline(self, rec, now):
-        """确认截止校验：候补成功后 15 分钟内必须确认。（演示缺陷注入点）"""
+        """确认截止校验：候补成功后 15 分钟内必须确认。（故障演练注入点）"""
         if now > rec.waitlist_success_time + timedelta(minutes=CONFIRM_WINDOW_MINUTES):
             rec.status = STATUS_USER_CANCEL
             self._msg(MSG_WAITLIST_CLOSED, rec)

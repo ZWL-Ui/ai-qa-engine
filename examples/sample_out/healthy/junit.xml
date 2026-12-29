@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="aitestlab" tests="15" failures="0">
+<testsuite name="aiqaengine" tests="15" failures="0">
   <testcase name="TC-001" classname="可候补判定" time="0.000"/>
   <testcase name="TC-002" classname="可候补判定" time="0.000"/>
   <testcase name="TC-003" classname="正常接单" time="0.000"/>

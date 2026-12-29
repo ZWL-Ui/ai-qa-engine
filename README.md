@@ -1,15 +1,15 @@
-# aitestlab · AI 驱动测试演示项目
+# aiqaengine · AI 驱动测试引擎
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Zero deps](https://img.shields.io/badge/核心管线-零第三方依赖-orange)](#轻量零依赖)
-[![Offline demo](https://img.shields.io/badge/演示-离线可跑-lightgrey)](#快速开始)
+[![Zero deps](https://img.shields.io/badge/核心管线-零第三方依赖-orange)](#工程约定)
+[![Offline-ready](https://img.shields.io/badge/离线可复现-lightgrey)](#快速开始)
 
-一个轻量、可复现、**离线也能跑**的 AI 驱动测试演示，以 **Agentic Testing（智能体化测试）** 为骨架：三个专职 Agent 组成最小测试智能体编队，覆盖**用例生成 → 执行辅助（失败聚类与根因分析）→ 结果分析与报告**，并对照行业热门走向（视觉测试、自愈、变更回归、LLM 评测等）给出可落地的扩展路线——**不只是「AI 写用例」**。
+一个轻量、可复现、**离线也能跑**的 AI 驱动测试引擎，以 **Agentic Testing（智能体化测试）** 为骨架：三个专职 Agent 组成最小测试智能体编队，覆盖**用例生成 → 执行辅助（失败聚类与根因分析）→ 结果分析与报告**，并对照行业热门走向（视觉测试、自愈、变更回归、LLM 评测等）给出可落地的扩展路线——**不只是「AI 写用例」**。
 
 > 业务规则源自真实灵活用工平台「计时任务候补」功能的测试关注点（8/9/2/3/5/7 状态机、2 小时候补门槛、15 分钟确认窗口、5 类消息），**已脱敏简化，代码全新编写**。详见 [结合真实项目移植指南](docs/11-结合真实项目移植指南.md)。
 
-## 它能演示什么
+## 核心能力与价值
 
 | 环节 | Agent | AI 做什么 | 产物 |
 |---|---|---|---|
@@ -21,22 +21,22 @@
 
 - **数据与叙事分离**：通过率、聚类数、根因命中率等数字全部由管线真实计算，LLM 只负责解读，杜绝「模型编数字」；
 - **可判定验收**：buggy 场景注入已知缺陷，AI 根因是否命中可机器判定（根因命中率 100%）；
-- **人机协同**：AI 生成后经人工评审节点（演示驳回 TC-016），评审记录留痕；
+- **人机协同**：AI 生成后经人工评审节点（驳回 TC-016），评审记录留痕；
 - **双通道 LLM**：内置离线 Mock Provider（零密钥、确定性），一行环境变量切换到任意 OpenAI 兼容服务（DeepSeek / Qwen / Ollama…）。
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/ZWL-Ui/ai-test-lab.git && cd ai-test-lab
-make demo        # 健康场景 + 缺陷场景 + 26 项验收，全程离线、零依赖
+git clone https://github.com/ZWL-Ui/ai-qa-engine.git && cd ai-qa-engine
+make run        # 健康场景 + 缺陷场景 + 26 项验收，全程离线、零依赖
 ```
 
 或分步执行：
 
 ```bash
-PYTHONPATH=src python3 -m aitestlab demo --scenario healthy --out demo_out
-PYTHONPATH=src python3 -m aitestlab demo --scenario buggy   --out demo_out
-python3 scripts/verify_demo.py              # 26/26 项验收通过 → 退出码 0
+PYTHONPATH=src python3 -m aiqaengine run --scenario healthy --out outputs
+PYTHONPATH=src python3 -m aiqaengine run --scenario buggy   --out outputs
+python3 scripts/verify.py              # 26/26 项验收通过 → 退出码 0
 ```
 
 预期输出（缺陷场景）：
@@ -49,7 +49,7 @@ AI 生成用例    : 16 条
 AI 根因命中率   : 100.00%
 ```
 
-产物在 `demo_out/healthy` 与 `demo_out/buggy` 下（7 个文件/场景），仓库内另附预生成样例 [examples/sample_out/](examples/sample_out/buggy/report.md)。
+产物在 `outputs/healthy` 与 `outputs/buggy` 下（7 个文件/场景），仓库内另附预生成样例 [examples/sample_out/](examples/sample_out/buggy/report.md)。
 
 ## 架构一图流（Mermaid，GitHub 原生渲染）
 
@@ -89,7 +89,7 @@ export AITEST_MODEL=deepseek-chat
 
 ## 效果评估指标（摘要）
 
-| 指标 | 演示值（机器可验证） |
+| 指标 | 实测值（机器可验证） |
 |---|---|
 | AI 用例生成 | 16 条 / 8 个业务聚类 / 3 处时间门槛 |
 | 人工评审驳回率 | 1/16 = 6.25% |
@@ -123,7 +123,7 @@ export AITEST_MODEL=deepseek-chat
 | [04-核心模块职责](docs/04-核心模块职责.md) | 模块职责表、依赖方向 |
 | [05-AI在三个环节的具体作用](docs/05-AI在三个环节的具体作用.md) | 三 Agent 的输入输出与价值 |
 | [06-目录结构与示例测试资产](docs/06-目录结构与示例测试资产.md) | 目录树、资产清单、用例 Schema |
-| [07-演示场景](docs/07-演示场景.md) | 四个演示场景的操作与预期 |
+| [07-应用场景](docs/07-应用场景与操作指南.md) | 四个应用场景的操作与预期 |
 | [08-效果评估指标](docs/08-效果评估指标.md) | 指标定义与测算方法 |
 | [09-局限性与扩展方向](docs/09-局限性与扩展方向.md) | 7 条局限、10 个扩展方向 |
 | [10-验收标准](docs/10-验收标准.md) | 26 项机器可判定验收清单 |
@@ -135,8 +135,8 @@ export AITEST_MODEL=deepseek-chat
 
 - 核心管线**零第三方依赖**（纯 Python 标准库）；`requirements.txt` 仅含 pytest（可选用）。
 - `make test` 运行仓库自带 16 条测试（14 条手写基线单测 + 2 条端到端验收）。
-- `demo_out/` 不提交（gitignore），预生成的演示样例在 `examples/sample_out/`。
+- `outputs/` 不提交（gitignore），预生成的运行样例在 `examples/sample_out/`。
 
 ## License
 
-[MIT](LICENSE) © 2026 aitestlab contributors
+[MIT](LICENSE) © 2026 aiqaengine contributors

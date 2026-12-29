@@ -122,7 +122,7 @@ def write_junit(path, results):
     fails = [r for r in results if r.status != "pass"]
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<testsuite name="aitestlab" tests="%d" failures="%d">' % (len(results), len(fails)),
+        '<testsuite name="aiqaengine" tests="%d" failures="%d">' % (len(results), len(fails)),
     ]
     for r in results:
         t = r.duration_ms / 1000.0

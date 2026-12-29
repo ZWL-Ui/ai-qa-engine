@@ -34,7 +34,7 @@ def build_report(provider: LLMProvider, *, scenario, provider_name, bug_name, st
     ai_intro = provider.complete(Prompt(system, user)).strip()
 
     lines = [
-        "# AI 驱动测试报告 · 计时任务候补演示",
+        "# AI 驱动测试报告 · 计时任务候补",
         "",
         "> 场景：%s · LLM：%s · 注入缺陷：%s · 生成时间：%s"
         % (scenario, provider_name, bug_name, datetime.now().strftime("%Y-%m-%d %H:%M:%S")),

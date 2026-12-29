@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="aitestlab" tests="15" failures="1">
+<testsuite name="aiqaengine" tests="15" failures="1">
   <testcase name="TC-001" classname="可候补判定" time="0.000"/>
   <testcase name="TC-002" classname="可候补判定" time="0.000"/>
   <testcase name="TC-003" classname="正常接单" time="0.000"/>
@@ -8,7 +8,7 @@
   <testcase name="TC-006" classname="算法回调" time="0.000"/>
   <testcase name="TC-007" classname="算法回调" time="0.000"/>
   <testcase name="TC-008" classname="确认截止时间" time="0.000"/>
-  <testcase name="TC-009" classname="确认截止时间" time="0.001"><failure message="期望报错包含 &#x27;超时&#x27;，但步骤未抛错; 记录 R1 状态期望 5，实际 2; 消息期望包含 184，实际 [181, 183, 182]"/></testcase>
+  <testcase name="TC-009" classname="确认截止时间" time="0.000"><failure message="期望报错包含 &#x27;超时&#x27;，但步骤未抛错; 记录 R1 状态期望 5，实际 2; 消息期望包含 184，实际 [181, 183, 182]"/></testcase>
   <testcase name="TC-010" classname="名额抢占" time="0.000"/>
   <testcase name="TC-011" classname="用户取消" time="0.000"/>
   <testcase name="TC-012" classname="用户取消" time="0.000"/>

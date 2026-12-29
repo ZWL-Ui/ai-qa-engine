@@ -1,7 +1,7 @@
 {
   "scenario": "buggy",
   "provider": "mock",
-  "bug": "confirm 忽略 15 分钟确认截止校验（演示注入）",
+  "bug": "confirm 忽略 15 分钟确认截止校验（故障演练注入）",
   "generated": 16,
   "final": 15,
   "total": 15,
@@ -15,7 +15,7 @@
     "确认截止时间"
   ],
   "root_cause_hit_rate": 1.0,
-  "duration_ms": 1,
+  "duration_ms": 0,
   "cases": [
     {
       "case_id": "TC-001",
@@ -87,7 +87,7 @@
       "feature": "确认截止时间",
       "status": "fail",
       "detail": "期望报错包含 '超时'，但步骤未抛错; 记录 R1 状态期望 5，实际 2; 消息期望包含 184，实际 [181, 183, 182]",
-      "duration_ms": 1
+      "duration_ms": 0
     },
     {
       "case_id": "TC-010",

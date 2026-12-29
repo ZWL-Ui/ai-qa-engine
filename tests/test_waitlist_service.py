@@ -3,7 +3,7 @@ from datetime import datetime
 
 import pytest
 
-from aitestlab.sut.waitlist_service import (
+from aiqaengine.sut.waitlist_service import (
     MSG_CUTOFF_CANCEL,
     MSG_ENTER_WAITLIST,
     MSG_HIRE_OK,

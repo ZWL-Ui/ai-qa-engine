@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# src/aitestlab/paths.py -> parents[0]=aitestlab, [1]=src, [2]=仓库根
+# src/aiqaengine/paths.py -> parents[0]=aiqaengine, [1]=src, [2]=仓库根
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES_DIR = ROOT / "fixtures"
 ASSETS_DIR = ROOT / "assets"
