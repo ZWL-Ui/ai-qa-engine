@@ -51,7 +51,9 @@ AI 根因命中率   : 100.00%
 
 产物在 `outputs/healthy` 与 `outputs/buggy` 下（7 个文件/场景），仓库内另附预生成样例 [examples/sample_out/](examples/sample_out/buggy/report.md)。
 
-## 架构一图流（Mermaid，GitHub 原生渲染）
+## 核心架构与流程图（Mermaid，GitHub 原生渲染）
+
+### 图 1 · 管线全景：三 Agent 编队 + 确定性内核
 
 ```mermaid
 flowchart TD
@@ -74,7 +76,112 @@ flowchart TD
     VERIFY -->|"退出码 0/1"| CI["CI 门禁"]
 ```
 
-> 完整 8 张流程图（状态机 / 端到端时序 / 根因闭环 / LLM 双通道 / 核心类图 / CI 门禁 / 行业演进）见 [docs/13-流程图集.md](docs/13-流程图集.md)。
+实线 = 数据流；虚线 = LLM 调用。triage 仅在有失败时被调用（healthy 场景零 LLM 分析调用）。
+
+### 图 2 · 候补状态机：SUT 的完整业务规则
+
+```mermaid
+stateDiagram-v2
+    [*] --> APPLY: 提交报名
+    APPLY: 报名中（1）
+    APPLY --> CONFIRMED: 班次未满｜直接接单·生成订单
+    APPLY --> WAITLIST: 已满 且 距开工>2h｜发 181
+    APPLY --> [*]: 已满 且 距开工≤2h｜拒绝报名
+    WAITLIST: 候补中（8）
+    WAITLIST --> WAIT_CONFIRM: 算法 WAIT_CONFIRM｜发 183·记录成功时间
+    WAITLIST --> CONFIRMED: 算法 HIRE·名额充足｜发 182·免确认
+    WAITLIST --> REJECTED: 算法 REJECT
+    WAITLIST --> USER_CANCEL: 用户退出候补｜发 184
+    WAITLIST --> USER_CANCEL: 定时清理·距开工≤2h｜发 11404
+    WAITLIST --> CONFLICT: 时间冲突自动取消｜发 184
+    WAIT_CONFIRM: 候补成功待确认（9）
+    WAIT_CONFIRM --> CONFIRMED: ≤15min 确认·名额充足·无冲突｜发 182·生成订单
+    WAIT_CONFIRM --> WAITLIST: 确认时名额被抢｜9→8 回退
+    WAIT_CONFIRM --> USER_CANCEL: 超过 15min｜发 184
+    WAIT_CONFIRM --> USER_CANCEL: 用户取消候补｜发 184
+    WAIT_CONFIRM --> CONFLICT: 与已录取班次冲突｜发 184
+    CONFIRMED: 已确认（2）·有订单
+    REJECTED: 已拒绝（3）
+    USER_CANCEL: 用户取消（5）
+    CONFLICT: 时间冲突取消（7）
+    CONFIRMED --> [*]
+    REJECTED --> [*]
+    USER_CANCEL --> [*]
+    CONFLICT --> [*]
+```
+
+7 状态 × 15 条流转，每条标注消息 type；**只有状态 2 才生成订单**——状态与订单强一致是资金链路类需求的验收红线。
+
+### 图 3 · 端到端时序：一次 buggy 运行的完整交互
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Pipeline
+    participant CG as casegen
+    participant R as Runner
+    participant SUT as WaitlistService
+    participant T as triage
+    participant RP as reporter
+    participant L as LLM Provider
+
+    P->>CG: 需求文档 waitlist_req.md
+    CG->>L: Prompt + MOCK_KEY（mock 读夹具）
+    L-->>CG: 16 条结构化用例
+    CG-->>P: cases JSON（Schema 校验通过）
+    P->>P: 人工评审：驳回 TC-016
+    P->>R: 执行 15 条用例
+    R->>SUT: register / algorithm_callback / confirm ...
+    SUT-->>R: 状态 + 消息流水
+    R-->>P: results.json（14 通过 / 1 失败）
+    alt 存在失败（buggy）
+        P->>T: 失败明细（feature 聚类）
+        T->>L: 聚类 payload
+        L-->>T: 候选根因 + 回归建议
+        T-->>P: triage.md（根因命中 _check_deadline）
+    else 无失败（healthy）
+        P->>P: 跳过 triage（零 LLM 调用）
+    end
+    P->>RP: 真实统计 + 聚类结论
+    RP->>L: 报告叙事请求
+    L-->>RP: 结论摘要 + 放行建议
+    RP-->>P: report.md
+    P->>P: verification：26 项验收 → 退出码 0
+```
+
+### 图 4 · 故障演练闭环：根因命中率的度量原理
+
+```mermaid
+flowchart LR
+    A["注入已知缺陷<br/>confirm 跳过 15min 截止校验"] --> B["执行 15 条用例"]
+    B --> C["TC-009 失败<br/>超时确认竟生成订单"]
+    C --> D["feature 聚类<br/>『确认截止时间』×1"]
+    D --> E["AI 根因分析<br/>候选① _check_deadline 校验缺失"]
+    E --> F{"与注入缺陷比对"}
+    F -->|"命中"| G["根因命中率 = 1/1 = 100%"]
+    G --> H["报告建议：阻塞<br/>修复后聚类回归"]
+    H --> I["修复 → 重跑 → 全绿<br/>形成可评测闭环"]
+```
+
+注入**已知**缺陷，使「AI 根因是否命中」可机器判定——这是根因命中率指标的基础，也天然适配 AI 自动修复能力的质量评测。
+
+### 图 5 · LLM 双通道：离线可复现 / 真实模型可插拔
+
+```mermaid
+flowchart TB
+    A["Prompt<br/>system + user + payload"] --> B{"AITEST_PROVIDER?"}
+    B -->|"mock（默认）"| C["MockProvider<br/>读 fixtures/mock/<br/>离线·零密钥·确定性"]
+    B -->|"openai-compat"| D["OpenAICompatProvider<br/>标准库 urllib"]
+    D --> E["POST /chat/completions<br/>DeepSeek / Qwen / Ollama"]
+    C --> F["回复文本"]
+    E --> F
+    F --> G{"用途分流"}
+    G -->|"casegen"| H["JSON 用例<br/>Schema 校验"]
+    G -->|"triage"| I["根因叙事<br/>事实数据管线自算"]
+    G -->|"reporter"| J["结论摘要<br/>统计数字不进 LLM"]
+```
+
+> 更多图（核心类图 / CI 门禁 / 行业演进）与完整图例说明见 [docs/13-流程图集.md](docs/13-流程图集.md)。
 
 ## 接入真实 LLM（可选）
 
