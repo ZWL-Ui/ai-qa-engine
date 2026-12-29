@@ -51,6 +51,31 @@ AI 根因命中率   : 100.00%
 
 产物在 `demo_out/healthy` 与 `demo_out/buggy` 下（7 个文件/场景），仓库内另附预生成样例 [examples/sample_out/](examples/sample_out/buggy/report.md)。
 
+## 架构一图流（Mermaid，GitHub 原生渲染）
+
+```mermaid
+flowchart TD
+    REQ[("需求文档<br/>waitlist_req.md")] --> CG["① casegen<br/>用例生成 Agent"]
+    CG --> CASES["generated_cases.json<br/>16 条结构化用例"]
+    CASES --> REVIEW{"人工评审<br/>manual_decisions.json"}
+    REVIEW -->|"驳回 1 条（TC-016）"| FINAL["final_cases.json<br/>15 条执行集"]
+    FINAL --> RUNNER["② runner<br/>确定性执行器<br/>7 种断言原语"]
+    RUNNER <--> SUT[("SUT<br/>候补领域服务<br/>状态机 + 消息流水")]
+    RUNNER --> RESULTS["results.json<br/>junit.xml"]
+    RESULTS --> HASFAIL{"存在失败？"}
+    HASFAIL -->|"否（healthy）"| REPORTER["④ reporter<br/>报告 Agent"]
+    HASFAIL -->|"是（buggy）"| TRIAGE["③ triage<br/>失败聚类 + 根因 Agent"]
+    TRIAGE --> REPORTER
+    LLM[("LLM Provider 双通道<br/>Mock / OpenAI Compat")] -.->|"Prompt"| CG
+    LLM -.->|"仅失败时调用"| TRIAGE
+    LLM -.->|"叙事层"| REPORTER
+    REPORTER --> OUT["report.md · triage.md"]
+    OUT --> VERIFY["verification<br/>26 项验收检查"]
+    VERIFY -->|"退出码 0/1"| CI["CI 门禁"]
+```
+
+> 完整 8 张流程图（状态机 / 端到端时序 / 根因闭环 / LLM 双通道 / 核心类图 / CI 门禁 / 行业演进）见 [docs/13-流程图集.md](docs/13-流程图集.md)。
+
 ## 接入真实 LLM（可选）
 
 ```bash
@@ -104,6 +129,7 @@ export AITEST_MODEL=deepseek-chat
 | [10-验收标准](docs/10-验收标准.md) | 26 项机器可判定验收清单 |
 | [11-结合真实项目移植指南](docs/11-结合真实项目移植指南.md) | 五步移植法、多模块扩展映射 |
 | [12-AI测试行业趋势与热点方向](docs/12-AI测试行业趋势与热点方向.md) | 10 大热门趋势与本项目的对应与扩展路线 |
+| [13-流程图集](docs/13-流程图集.md) | 8 张 Mermaid 图：全景 / 状态机 / 时序 / 根因闭环 / 类图 / CI 门禁 |
 
 ## 工程约定
 
