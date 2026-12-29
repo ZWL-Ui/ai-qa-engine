@@ -27,7 +27,7 @@
 ## 快速开始
 
 ```bash
-git clone <your-repo-url> && cd aitestlab
+git clone https://github.com/ZWL-Ui/ai-test-lab.git && cd ai-test-lab
 make demo        # 健康场景 + 缺陷场景 + 26 项验收，全程离线、零依赖
 ```
 
