@@ -13,7 +13,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -43,8 +44,114 @@
   },
   {
     "id": "TC-002",
-    "title": "满员且距开工不足2小时，报名被拦截",
+    "title": "距开工2小时零1分（边界），报名进入候补",
+    "priority": "P1",
+    "feature": "可候补判定",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-20T06:59:00"
+        }
+      }
+    ],
+    "expect": {
+      "last_record": {
+        "user_id": "u1",
+        "status": 8
+      }
+    }
+  },
+  {
+    "id": "TC-003",
+    "title": "距开工恰好2小时（边界），报名被拒绝",
     "priority": "P0",
+    "feature": "可候补判定",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-20T07:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "已满员",
+      "record_count": {
+        "user_id": "u1",
+        "count": 0
+      }
+    }
+  },
+  {
+    "id": "TC-004",
+    "title": "距开工不足2小时，报名被拒绝",
+    "priority": "P0",
+    "feature": "可候补判定",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-20T07:30:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "已满员"
+    }
+  },
+  {
+    "id": "TC-005",
+    "title": "单名额班次满员后进入候补",
+    "priority": "P1",
     "feature": "可候补判定",
     "setup": {
       "shifts": [
@@ -54,7 +161,80 @@
           "capacity": 1,
           "confirmed": [
             "A"
-          ]
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "last_record": {
+        "user_id": "u1",
+        "status": 8
+      }
+    }
+  },
+  {
+    "id": "TC-006",
+    "title": "距开工3小时报名进入候补",
+    "priority": "P1",
+    "feature": "可候补判定",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-20T06:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "last_record": {
+        "user_id": "u1",
+        "status": 8
+      }
+    }
+  },
+  {
+    "id": "TC-007",
+    "title": "距开工2小时内报名被拦截且不产生报名记录",
+    "priority": "P0",
+    "feature": "可候补判定",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -77,8 +257,48 @@
     }
   },
   {
-    "id": "TC-003",
-    "title": "班次未满，直接接单成功并生成订单",
+    "id": "TC-008",
+    "title": "进入候补不占用班次名额",
+    "priority": "P1",
+    "feature": "可候补判定",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "last_record": {
+        "user_id": "u1",
+        "status": 8
+      },
+      "free_slots": {
+        "shift_id": "S1",
+        "free": 0
+      }
+    }
+  },
+  {
+    "id": "TC-009",
+    "title": "班次未满直接接单成功并生成订单",
     "priority": "P0",
     "feature": "正常接单",
     "setup": {
@@ -89,7 +309,8 @@
           "capacity": 2,
           "confirmed": [
             "A"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -118,9 +339,117 @@
     }
   },
   {
-    "id": "TC-004",
-    "title": "同一班次重复报名被拦截",
+    "id": "TC-010",
+    "title": "接单成功后名额减一",
     "priority": "P1",
+    "feature": "正常接单",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "free_slots": {
+        "shift_id": "S1",
+        "free": 0
+      }
+    }
+  },
+  {
+    "id": "TC-011",
+    "title": "仅剩一个名额时正常接单",
+    "priority": "P1",
+    "feature": "正常接单",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "last_record": {
+        "user_id": "u1",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-012",
+    "title": "未满接单不发送候补类消息",
+    "priority": "P1",
+    "feature": "正常接单",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "excludes": [
+          181,
+          183,
+          184,
+          11404
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-013",
+    "title": "候补中重复报名同一班次被拦截",
+    "priority": "P0",
     "feature": "重复报名拦截",
     "setup": {
       "shifts": [
@@ -131,7 +460,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -158,16 +488,378 @@
       "record_count": {
         "user_id": "u1",
         "count": 1
-      },
-      "last_record": {
-        "user_id": "u1",
-        "status": 8
       }
     }
   },
   {
-    "id": "TC-005",
-    "title": "算法选中，候补成功待确认（8→9）",
+    "id": "TC-014",
+    "title": "待确认状态重复报名被拦截",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "无法继续抢单"
+    }
+  },
+  {
+    "id": "TC-015",
+    "title": "已确认状态重复报名被拦截",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "无法继续抢单"
+    }
+  },
+  {
+    "id": "TC-016",
+    "title": "已拒绝后重新报名同一班次被允许",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "REJECT",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_count": {
+        "user_id": "u1",
+        "count": 2
+      }
+    }
+  },
+  {
+    "id": "TC-017",
+    "title": "用户取消后重新报名同一班次被允许",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_count": {
+        "user_id": "u1",
+        "count": 2
+      }
+    }
+  },
+  {
+    "id": "TC-018",
+    "title": "时间冲突取消后重新报名同一班次被允许",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "conflict_cancel",
+        "args": {
+          "record_id": "R2"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_count": {
+        "user_id": "u1",
+        "count": 3
+      }
+    }
+  },
+  {
+    "id": "TC-019",
+    "title": "不同班次同时报名互不拦截",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_count": {
+        "user_id": "u1",
+        "count": 2
+      }
+    }
+  },
+  {
+    "id": "TC-020",
+    "title": "候补中报名另一满员班次被允许",
+    "priority": "P1",
+    "feature": "重复报名拦截",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "C",
+            "D"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "last_record": {
+        "user_id": "u1",
+        "status": 8
+      },
+      "record_count": {
+        "user_id": "u1",
+        "count": 2
+      }
+    }
+  },
+  {
+    "id": "TC-021",
+    "title": "WAIT_CONFIRM 转入待确认并记录成功时间",
     "priority": "P0",
     "feature": "算法回调",
     "setup": {
@@ -179,7 +871,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -214,15 +907,103 @@
       "messages": {
         "user_id": "u1",
         "contains": [
-          181,
           183
         ]
       }
     }
   },
   {
-    "id": "TC-006",
-    "title": "算法直接录取（8→2），无需确认",
+    "id": "TC-022",
+    "title": "WAIT_CONFIRM 对已确认状态报错",
+    "priority": "P1",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不接收"
+    }
+  },
+  {
+    "id": "TC-023",
+    "title": "WAIT_CONFIRM 对已拒绝状态报错",
+    "priority": "P1",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "REJECT",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:01:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不接收"
+    }
+  },
+  {
+    "id": "TC-024",
+    "title": "HIRE 直接录取生成订单且无需确认",
     "priority": "P0",
     "feature": "算法回调",
     "setup": {
@@ -234,7 +1015,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -277,13 +1059,16 @@
         "user_id": "u1",
         "contains": [
           182
+        ],
+        "excludes": [
+          183
         ]
       }
     }
   },
   {
-    "id": "TC-007",
-    "title": "算法拒绝（8→3）",
+    "id": "TC-025",
+    "title": "HIRE 名额不足时报错",
     "priority": "P1",
     "feature": "算法回调",
     "setup": {
@@ -295,7 +1080,98 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "HIRE",
+          "now": "2026-12-19T15:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "名额已满"
+    }
+  },
+  {
+    "id": "TC-026",
+    "title": "HIRE 对非候补状态报错",
+    "priority": "P1",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "HIRE",
+          "now": "2026-12-19T15:01:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不接收"
+    }
+  },
+  {
+    "id": "TC-027",
+    "title": "REJECT 拒绝候补",
+    "priority": "P0",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -332,8 +1208,143 @@
     }
   },
   {
-    "id": "TC-008",
-    "title": "15分钟内确认成功（9→2），生成订单",
+    "id": "TC-028",
+    "title": "REJECT 对非候补状态报错",
+    "priority": "P1",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "REJECT",
+          "now": "2026-12-19T15:01:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不接收"
+    }
+  },
+  {
+    "id": "TC-029",
+    "title": "未知算法决策报错",
+    "priority": "P1",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "UNKNOWN",
+          "now": "2026-12-19T15:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "未知算法决策"
+    }
+  },
+  {
+    "id": "TC-030",
+    "title": "候补成功时间精确等于回调时间",
+    "priority": "P1",
+    "feature": "算法回调",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_field": {
+        "record_id": "R1",
+        "field": "waitlist_success_time",
+        "equals": "2026-12-19T15:00:00"
+      }
+    }
+  },
+  {
+    "id": "TC-031",
+    "title": "15分钟窗口内确认成功（窗口中间时刻）",
     "priority": "P0",
     "feature": "确认截止时间",
     "setup": {
@@ -345,7 +1356,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -401,8 +1413,66 @@
     }
   },
   {
-    "id": "TC-009",
-    "title": "超过15分钟确认，被拒绝并自动取消",
+    "id": "TC-032",
+    "title": "获得确认资格后1秒即可确认",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:00:01"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-033",
+    "title": "恰好15分钟整仍可确认（边界含）",
     "priority": "P0",
     "feature": "确认截止时间",
     "setup": {
@@ -414,7 +1484,131 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:15:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-034",
+    "title": "超过15分钟1秒确认被拒绝并自动取消",
+    "priority": "P0",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:15:01"
+        }
+      }
+    ],
+    "expect": {
+      "error": "超时",
+      "record_status": {
+        "record_id": "R1",
+        "status": 5
+      },
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-035",
+    "title": "超过15分钟1分钟确认被拒绝",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -455,18 +1649,410 @@
       "record_status": {
         "record_id": "R1",
         "status": 5
+      }
+    }
+  },
+  {
+    "id": "TC-036",
+    "title": "超过15分钟30分钟确认被拒绝",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
       },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:30:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "超时",
+      "record_status": {
+        "record_id": "R1",
+        "status": 5
+      }
+    }
+  },
+  {
+    "id": "TC-037",
+    "title": "超过15分钟2小时确认被拒绝",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T17:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "超时",
+      "record_status": {
+        "record_id": "R1",
+        "status": 5
+      }
+    }
+  },
+  {
+    "id": "TC-038",
+    "title": "确认成功消息链完整且不含关闭消息",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
       "messages": {
         "user_id": "u1",
         "contains": [
+          181,
+          183,
+          182
+        ],
+        "excludes": [
           184
         ]
       }
     }
   },
   {
-    "id": "TC-010",
-    "title": "确认时名额已被他人占用，回退候补（9→8）",
+    "id": "TC-039",
+    "title": "确认成功生成订单",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_field": {
+        "record_id": "R1",
+        "field": "order_id",
+        "is_null": false
+      }
+    }
+  },
+  {
+    "id": "TC-040",
+    "title": "对候补中状态确认报错",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不可确认"
+    }
+  },
+  {
+    "id": "TC-041",
+    "title": "已确认后重复确认报错",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:06:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不可确认"
+    }
+  },
+  {
+    "id": "TC-042",
+    "title": "对已取消状态确认报错",
+    "priority": "P1",
+    "feature": "确认截止时间",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不可确认"
+    }
+  },
+  {
+    "id": "TC-043",
+    "title": "确认时名额已被他人占用回退候补",
     "priority": "P0",
     "feature": "名额抢占",
     "setup": {
@@ -478,7 +2064,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -530,10 +2117,10 @@
     }
   },
   {
-    "id": "TC-011",
-    "title": "候补中用户主动退出（8→5）",
+    "id": "TC-044",
+    "title": "名额被抢回退后不生成订单",
     "priority": "P1",
-    "feature": "用户取消",
+    "feature": "名额抢占",
     "setup": {
       "shifts": [
         {
@@ -543,54 +2130,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
-        }
-      ]
-    },
-    "steps": [
-      {
-        "call": "register",
-        "args": {
-          "user_id": "u1",
-          "shift_id": "S1",
-          "now": "2026-12-19T10:00:00"
-        }
-      },
-      {
-        "call": "cancel",
-        "args": {
-          "record_id": "R1"
-        }
-      }
-    ],
-    "expect": {
-      "record_status": {
-        "record_id": "R1",
-        "status": 5
-      },
-      "messages": {
-        "user_id": "u1",
-        "contains": [
-          184
-        ]
-      }
-    }
-  },
-  {
-    "id": "TC-012",
-    "title": "待确认时用户取消候补（9→5）",
-    "priority": "P1",
-    "feature": "用户取消",
-    "setup": {
-      "shifts": [
-        {
-          "id": "S1",
-          "start": "2026-12-20T09:00:00",
-          "capacity": 2,
-          "confirmed": [
-            "A",
-            "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -612,9 +2153,365 @@
         }
       },
       {
-        "call": "cancel",
+        "call": "remove_confirmed",
         "args": {
-          "record_id": "R1"
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "add_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "C"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "已恢复为候补中",
+      "record_field": {
+        "record_id": "R1",
+        "field": "order_id",
+        "is_null": true
+      }
+    }
+  },
+  {
+    "id": "TC-045",
+    "title": "名额释放后确认成功",
+    "priority": "P1",
+    "feature": "名额抢占",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-046",
+    "title": "两名候补者竞争一个名额先到先得",
+    "priority": "P0",
+    "feature": "名额抢占",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u2",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R2",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R2",
+          "now": "2026-12-19T15:06:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "已恢复为候补中",
+      "record_status": {
+        "record_id": "R2",
+        "status": 8
+      },
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          182
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-047",
+    "title": "竞争失败方不收到候补成功消息",
+    "priority": "P1",
+    "feature": "名额抢占",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u2",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R2",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R2",
+          "now": "2026-12-19T15:06:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "已恢复为候补中",
+      "messages": {
+        "user_id": "u2",
+        "excludes": [
+          182,
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-048",
+    "title": "名额被抢后候补成功时间保留",
+    "priority": "P1",
+    "feature": "名额抢占",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "add_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "C"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "已恢复为候补中",
+      "record_field": {
+        "record_id": "R1",
+        "field": "waitlist_success_time",
+        "is_null": false
+      }
+    }
+  },
+  {
+    "id": "TC-051",
+    "title": "距开工不足2小时候补被系统清理",
+    "priority": "P0",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T07:30:00"
         }
       }
     ],
@@ -626,17 +2523,15 @@
       "messages": {
         "user_id": "u1",
         "contains": [
-          181,
-          183,
-          184
+          11404
         ]
       }
     }
   },
   {
-    "id": "TC-013",
-    "title": "距开工不足2小时，候补被系统清理（8→5）",
-    "priority": "P0",
+    "id": "TC-052",
+    "title": "距开工恰好2小时被清理（边界含）",
+    "priority": "P1",
     "feature": "定时清理",
     "setup": {
       "shifts": [
@@ -646,7 +2541,8 @@
           "capacity": 1,
           "confirmed": [
             "A"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -675,16 +2571,60 @@
         "user_id": "u1",
         "contains": [
           11404
-        ],
-        "excludes": [
-          184
         ]
       }
     }
   },
   {
-    "id": "TC-014",
-    "title": "待确认超过15分钟，被定时任务清理（9→5）",
+    "id": "TC-053",
+    "title": "距开工超过2小时不被清理",
+    "priority": "P1",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T06:59:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 8
+      },
+      "messages": {
+        "user_id": "u1",
+        "excludes": [
+          11404
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-054",
+    "title": "待确认超过15分钟被定时清理",
     "priority": "P0",
     "feature": "定时清理",
     "setup": {
@@ -696,7 +2636,8 @@
           "confirmed": [
             "A",
             "B"
-          ]
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -732,24 +2673,234 @@
       "messages": {
         "user_id": "u1",
         "contains": [
-          183,
           184
         ]
       }
     }
   },
   {
-    "id": "TC-015",
-    "title": "时间冲突：候补记录被系统自动取消（→7）",
+    "id": "TC-055",
+    "title": "待确认恰好15分钟不被清理（边界）",
     "priority": "P1",
-    "feature": "时间冲突",
+    "feature": "定时清理",
     "setup": {
       "shifts": [
         {
           "id": "S1",
           "start": "2026-12-20T09:00:00",
           "capacity": 2,
-          "confirmed": []
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-19T15:15:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 9
+      },
+      "messages": {
+        "user_id": "u1",
+        "excludes": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-056",
+    "title": "已确认记录不被误清理",
+    "priority": "P1",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-19T15:20:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-057",
+    "title": "被清理的候补不生成订单",
+    "priority": "P1",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T07:30:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_field": {
+        "record_id": "R1",
+        "field": "order_id",
+        "is_null": true
+      }
+    }
+  },
+  {
+    "id": "TC-058",
+    "title": "距开工清理消息为11404且不叠加184",
+    "priority": "P1",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T07:30:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          11404
+        ],
+        "excludes": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-059",
+    "title": "多记录批量清理",
+    "priority": "P1",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
         },
         {
           "id": "S2",
@@ -757,7 +2908,378 @@
           "capacity": 1,
           "confirmed": [
             "X"
-          ]
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T07:30:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R2",
+        "status": 5
+      }
+    }
+  },
+  {
+    "id": "TC-060",
+    "title": "无候补记录时空跑无副作用",
+    "priority": "P1",
+    "feature": "定时清理",
+    "setup": {
+      "shifts": []
+    },
+    "steps": [
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T07:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_count": {
+        "user_id": "u1",
+        "count": 0
+      }
+    }
+  },
+  {
+    "id": "TC-061",
+    "title": "候补中用户主动取消",
+    "priority": "P0",
+    "feature": "用户取消",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 5
+      },
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-062",
+    "title": "待确认用户主动取消",
+    "priority": "P0",
+    "feature": "用户取消",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R1",
+        "status": 5
+      },
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-063",
+    "title": "已确认订单不可通过候补取消",
+    "priority": "P1",
+    "feature": "用户取消",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不可取消"
+    }
+  },
+  {
+    "id": "TC-064",
+    "title": "已取消记录重复取消报错",
+    "priority": "P1",
+    "feature": "用户取消",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      }
+    ],
+    "expect": {
+      "error": "不可取消"
+    }
+  },
+  {
+    "id": "TC-065",
+    "title": "取消后可重新报名同一班次",
+    "priority": "P1",
+    "feature": "用户取消",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_count": {
+        "user_id": "u1",
+        "count": 2
+      }
+    }
+  },
+  {
+    "id": "TC-066",
+    "title": "待确认取消消息包含181、183、184",
+    "priority": "P1",
+    "feature": "用户取消",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R1"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          181,
+          183,
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-067",
+    "title": "候补记录时间冲突被系统自动取消",
+    "priority": "P0",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
         }
       ]
     },
@@ -794,6 +3316,906 @@
         "user_id": "u1",
         "contains": [
           184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-068",
+    "title": "确认时发现与已录取班次时间冲突",
+    "priority": "P0",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R2",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R2",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "error": "时间冲突",
+      "record_status": {
+        "record_id": "R2",
+        "status": 7
+      },
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-069",
+    "title": "部分重叠时间窗判定冲突",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T15:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "conflict_cancel",
+        "args": {
+          "record_id": "R2"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R2",
+        "status": 7
+      }
+    }
+  },
+  {
+    "id": "TC-070",
+    "title": "时间窗首尾相接不判定冲突",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T17:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R2",
+        "status": 8
+      },
+      "messages": {
+        "user_id": "u1",
+        "excludes": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-071",
+    "title": "冲突取消后不生成订单",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "conflict_cancel",
+        "args": {
+          "record_id": "R2"
+        }
+      }
+    ],
+    "expect": {
+      "record_field": {
+        "record_id": "R2",
+        "field": "order_id",
+        "is_null": true
+      }
+    }
+  },
+  {
+    "id": "TC-072",
+    "title": "确认时仅已确认记录参与冲突判定，已取消记录不参与",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 6
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T15:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        },
+        {
+          "id": "S3",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "Y"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S3",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "cancel",
+        "args": {
+          "record_id": "R3"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R2",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S2",
+          "user_id": "X"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R2",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R2",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-073",
+    "title": "冲突判定按用户隔离，不同用户互不影响",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "C"
+          ],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u2",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R2",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "C"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R2",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R2",
+        "status": 2
+      }
+    }
+  },
+  {
+    "id": "TC-074",
+    "title": "冲突取消消息为184",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "conflict_cancel",
+        "args": {
+          "record_id": "R2"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-075",
+    "title": "长窗口包含短窗口判定冲突",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 10
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T10:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 2
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "conflict_cancel",
+        "args": {
+          "record_id": "R2"
+        }
+      }
+    ],
+    "expect": {
+      "record_status": {
+        "record_id": "R2",
+        "status": 7
+      }
+    }
+  },
+  {
+    "id": "TC-076",
+    "title": "冲突取消不发送11404",
+    "priority": "P1",
+    "feature": "时间冲突",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [],
+          "duration_hours": 8
+        },
+        {
+          "id": "S2",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "X"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S2",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "conflict_cancel",
+        "args": {
+          "record_id": "R2"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "excludes": [
+          11404
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-077",
+    "title": "完整候补链路消息181→183→182",
+    "priority": "P0",
+    "feature": "消息触达",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "confirm",
+        "args": {
+          "record_id": "R1",
+          "now": "2026-12-19T15:05:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          181,
+          183,
+          182
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-078",
+    "title": "直接录取链路不发送183",
+    "priority": "P1",
+    "feature": "消息触达",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "remove_confirmed",
+        "args": {
+          "shift_id": "S1",
+          "user_id": "B"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "HIRE",
+          "now": "2026-12-19T15:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          181,
+          182
+        ],
+        "excludes": [
+          183
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-079",
+    "title": "拒绝链路不发送182与184",
+    "priority": "P1",
+    "feature": "消息触达",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "REJECT",
+          "now": "2026-12-19T15:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "excludes": [
+          182,
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-080",
+    "title": "距开工清理消息11404不叠加184",
+    "priority": "P1",
+    "feature": "消息触达",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 1,
+          "confirmed": [
+            "A"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-20T07:30:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          11404
+        ],
+        "excludes": [
+          184
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC-081",
+    "title": "多用户消息归属正确",
+    "priority": "P1",
+    "feature": "消息触达",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u2",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u2",
+        "contains": [
+          181
+        ]
+      },
+      "record_status": {
+        "record_id": "R2",
+        "status": 8
+      }
+    }
+  },
+  {
+    "id": "TC-082",
+    "title": "超时清理发送184不发送11404",
+    "priority": "P1",
+    "feature": "消息触达",
+    "setup": {
+      "shifts": [
+        {
+          "id": "S1",
+          "start": "2026-12-20T09:00:00",
+          "capacity": 2,
+          "confirmed": [
+            "A",
+            "B"
+          ],
+          "duration_hours": 8
+        }
+      ]
+    },
+    "steps": [
+      {
+        "call": "register",
+        "args": {
+          "user_id": "u1",
+          "shift_id": "S1",
+          "now": "2026-12-19T10:00:00"
+        }
+      },
+      {
+        "call": "algorithm_callback",
+        "args": {
+          "record_id": "R1",
+          "decision": "WAIT_CONFIRM",
+          "now": "2026-12-19T15:00:00"
+        }
+      },
+      {
+        "call": "sweep",
+        "args": {
+          "now": "2026-12-19T15:16:00"
+        }
+      }
+    ],
+    "expect": {
+      "messages": {
+        "user_id": "u1",
+        "contains": [
+          184
+        ],
+        "excludes": [
+          11404
         ]
       }
     }

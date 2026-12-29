@@ -4,6 +4,7 @@ from __future__ import annotations
 import html
 import time
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from pathlib import Path
 
 from .sut.waitlist_service import ServiceError, WaitlistService
@@ -67,8 +68,10 @@ def _check(expect, svc, raised, failures):
             value = getattr(rec, spec["field"], None)
             if "is_null" in spec and (value is None) != bool(spec["is_null"]):
                 failures.append("字段 %s 为空的期望 %s，实际 %s" % (spec["field"], spec["is_null"], value is None))
-            if "equals" in spec and value != spec["equals"]:
-                failures.append("字段 %s 期望 %r，实际 %r" % (spec["field"], spec["equals"], value))
+            if "equals" in spec:
+                actual = value.isoformat() if isinstance(value, datetime) else value
+                if actual != spec["equals"]:
+                    failures.append("字段 %s 期望 %r，实际 %r" % (spec["field"], spec["equals"], actual))
     if "record_count" in expect:
         spec = expect["record_count"]
         got = len(svc.records_of(spec["user_id"]))

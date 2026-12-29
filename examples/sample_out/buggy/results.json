@@ -2,12 +2,12 @@
   "scenario": "buggy",
   "provider": "mock",
   "bug": "confirm 忽略 15 分钟确认截止校验（故障演练注入）",
-  "generated": 16,
-  "final": 15,
-  "total": 15,
-  "passed": 14,
-  "failed": 1,
-  "pass_rate": 0.9333333333333333,
+  "generated": 82,
+  "final": 80,
+  "total": 80,
+  "passed": 76,
+  "failed": 4,
+  "pass_rate": 0.95,
   "fail_features": [
     "确认截止时间"
   ],
@@ -27,7 +27,7 @@
     },
     {
       "case_id": "TC-002",
-      "title": "满员且距开工不足2小时，报名被拦截",
+      "title": "距开工2小时零1分（边界），报名进入候补",
       "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
@@ -35,104 +35,624 @@
     },
     {
       "case_id": "TC-003",
-      "title": "班次未满，直接接单成功并生成订单",
-      "feature": "正常接单",
+      "title": "距开工恰好2小时（边界），报名被拒绝",
+      "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-004",
-      "title": "同一班次重复报名被拦截",
-      "feature": "重复报名拦截",
+      "title": "距开工不足2小时，报名被拒绝",
+      "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-005",
-      "title": "算法选中，候补成功待确认（8→9）",
-      "feature": "算法回调",
+      "title": "单名额班次满员后进入候补",
+      "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-006",
-      "title": "算法直接录取（8→2），无需确认",
-      "feature": "算法回调",
+      "title": "距开工3小时报名进入候补",
+      "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-007",
-      "title": "算法拒绝（8→3）",
-      "feature": "算法回调",
+      "title": "距开工2小时内报名被拦截且不产生报名记录",
+      "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-008",
-      "title": "15分钟内确认成功（9→2），生成订单",
-      "feature": "确认截止时间",
+      "title": "进入候补不占用班次名额",
+      "feature": "可候补判定",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-009",
-      "title": "超过15分钟确认，被拒绝并自动取消",
-      "feature": "确认截止时间",
-      "status": "fail",
-      "detail": "期望报错包含 '超时'，但步骤未抛错; 记录 R1 状态期望 5，实际 2; 消息期望包含 184，实际 [181, 183, 182]",
+      "title": "班次未满直接接单成功并生成订单",
+      "feature": "正常接单",
+      "status": "pass",
+      "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-010",
-      "title": "确认时名额已被他人占用，回退候补（9→8）",
-      "feature": "名额抢占",
+      "title": "接单成功后名额减一",
+      "feature": "正常接单",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-011",
-      "title": "候补中用户主动退出（8→5）",
-      "feature": "用户取消",
+      "title": "仅剩一个名额时正常接单",
+      "feature": "正常接单",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-012",
-      "title": "待确认时用户取消候补（9→5）",
-      "feature": "用户取消",
+      "title": "未满接单不发送候补类消息",
+      "feature": "正常接单",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-013",
-      "title": "距开工不足2小时，候补被系统清理（8→5）",
-      "feature": "定时清理",
+      "title": "候补中重复报名同一班次被拦截",
+      "feature": "重复报名拦截",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-014",
-      "title": "待确认超过15分钟，被定时任务清理（9→5）",
-      "feature": "定时清理",
+      "title": "待确认状态重复报名被拦截",
+      "feature": "重复报名拦截",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0
     },
     {
       "case_id": "TC-015",
-      "title": "时间冲突：候补记录被系统自动取消（→7）",
+      "title": "已确认状态重复报名被拦截",
+      "feature": "重复报名拦截",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-016",
+      "title": "已拒绝后重新报名同一班次被允许",
+      "feature": "重复报名拦截",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-017",
+      "title": "用户取消后重新报名同一班次被允许",
+      "feature": "重复报名拦截",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-018",
+      "title": "时间冲突取消后重新报名同一班次被允许",
+      "feature": "重复报名拦截",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-019",
+      "title": "不同班次同时报名互不拦截",
+      "feature": "重复报名拦截",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-020",
+      "title": "候补中报名另一满员班次被允许",
+      "feature": "重复报名拦截",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-021",
+      "title": "WAIT_CONFIRM 转入待确认并记录成功时间",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-022",
+      "title": "WAIT_CONFIRM 对已确认状态报错",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-023",
+      "title": "WAIT_CONFIRM 对已拒绝状态报错",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-024",
+      "title": "HIRE 直接录取生成订单且无需确认",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-025",
+      "title": "HIRE 名额不足时报错",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-026",
+      "title": "HIRE 对非候补状态报错",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-027",
+      "title": "REJECT 拒绝候补",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-028",
+      "title": "REJECT 对非候补状态报错",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-029",
+      "title": "未知算法决策报错",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-030",
+      "title": "候补成功时间精确等于回调时间",
+      "feature": "算法回调",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-031",
+      "title": "15分钟窗口内确认成功（窗口中间时刻）",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-032",
+      "title": "获得确认资格后1秒即可确认",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-033",
+      "title": "恰好15分钟整仍可确认（边界含）",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-034",
+      "title": "超过15分钟1秒确认被拒绝并自动取消",
+      "feature": "确认截止时间",
+      "status": "fail",
+      "detail": "期望报错包含 '超时'，但步骤未抛错; 记录 R1 状态期望 5，实际 2; 消息期望包含 184，实际 [181, 183, 182]",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-035",
+      "title": "超过15分钟1分钟确认被拒绝",
+      "feature": "确认截止时间",
+      "status": "fail",
+      "detail": "期望报错包含 '超时'，但步骤未抛错; 记录 R1 状态期望 5，实际 2",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-036",
+      "title": "超过15分钟30分钟确认被拒绝",
+      "feature": "确认截止时间",
+      "status": "fail",
+      "detail": "期望报错包含 '超时'，但步骤未抛错; 记录 R1 状态期望 5，实际 2",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-037",
+      "title": "超过15分钟2小时确认被拒绝",
+      "feature": "确认截止时间",
+      "status": "fail",
+      "detail": "期望报错包含 '超时'，但步骤未抛错; 记录 R1 状态期望 5，实际 2",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-038",
+      "title": "确认成功消息链完整且不含关闭消息",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-039",
+      "title": "确认成功生成订单",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-040",
+      "title": "对候补中状态确认报错",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-041",
+      "title": "已确认后重复确认报错",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-042",
+      "title": "对已取消状态确认报错",
+      "feature": "确认截止时间",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-043",
+      "title": "确认时名额已被他人占用回退候补",
+      "feature": "名额抢占",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-044",
+      "title": "名额被抢回退后不生成订单",
+      "feature": "名额抢占",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-045",
+      "title": "名额释放后确认成功",
+      "feature": "名额抢占",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-046",
+      "title": "两名候补者竞争一个名额先到先得",
+      "feature": "名额抢占",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-047",
+      "title": "竞争失败方不收到候补成功消息",
+      "feature": "名额抢占",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-048",
+      "title": "名额被抢后候补成功时间保留",
+      "feature": "名额抢占",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-051",
+      "title": "距开工不足2小时候补被系统清理",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-052",
+      "title": "距开工恰好2小时被清理（边界含）",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-053",
+      "title": "距开工超过2小时不被清理",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-054",
+      "title": "待确认超过15分钟被定时清理",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-055",
+      "title": "待确认恰好15分钟不被清理（边界）",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-056",
+      "title": "已确认记录不被误清理",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-057",
+      "title": "被清理的候补不生成订单",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-058",
+      "title": "距开工清理消息为11404且不叠加184",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-059",
+      "title": "多记录批量清理",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-060",
+      "title": "无候补记录时空跑无副作用",
+      "feature": "定时清理",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-061",
+      "title": "候补中用户主动取消",
+      "feature": "用户取消",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-062",
+      "title": "待确认用户主动取消",
+      "feature": "用户取消",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-063",
+      "title": "已确认订单不可通过候补取消",
+      "feature": "用户取消",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-064",
+      "title": "已取消记录重复取消报错",
+      "feature": "用户取消",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-065",
+      "title": "取消后可重新报名同一班次",
+      "feature": "用户取消",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-066",
+      "title": "待确认取消消息包含181、183、184",
+      "feature": "用户取消",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-067",
+      "title": "候补记录时间冲突被系统自动取消",
       "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-068",
+      "title": "确认时发现与已录取班次时间冲突",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-069",
+      "title": "部分重叠时间窗判定冲突",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-070",
+      "title": "时间窗首尾相接不判定冲突",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-071",
+      "title": "冲突取消后不生成订单",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-072",
+      "title": "确认时仅已确认记录参与冲突判定，已取消记录不参与",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-073",
+      "title": "冲突判定按用户隔离，不同用户互不影响",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-074",
+      "title": "冲突取消消息为184",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-075",
+      "title": "长窗口包含短窗口判定冲突",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-076",
+      "title": "冲突取消不发送11404",
+      "feature": "时间冲突",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-077",
+      "title": "完整候补链路消息181→183→182",
+      "feature": "消息触达",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-078",
+      "title": "直接录取链路不发送183",
+      "feature": "消息触达",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-079",
+      "title": "拒绝链路不发送182与184",
+      "feature": "消息触达",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-080",
+      "title": "距开工清理消息11404不叠加184",
+      "feature": "消息触达",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-081",
+      "title": "多用户消息归属正确",
+      "feature": "消息触达",
+      "status": "pass",
+      "detail": "通过",
+      "duration_ms": 0
+    },
+    {
+      "case_id": "TC-082",
+      "title": "超时清理发送184不发送11404",
+      "feature": "消息触达",
       "status": "pass",
       "detail": "通过",
       "duration_ms": 0

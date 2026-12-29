@@ -5,10 +5,10 @@ cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
 export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"
 
-echo "==> 场景 1：健康（无缺陷，预期 15/15 通过）"
+echo "==> 场景 1：健康（无缺陷，预期 80/80 通过）"
 "$PY" -m aiqaengine run --scenario healthy --out outputs
 echo
-echo "==> 场景 2：缺陷（注入确认截止校验缺失，预期 14/15 + AI 根因命中）"
+echo "==> 场景 2：缺陷（注入确认截止校验缺失，预期 76/80 + AI 根因命中）"
 "$PY" -m aiqaengine run --scenario buggy --out outputs
 echo
 echo "==> 验收检查"

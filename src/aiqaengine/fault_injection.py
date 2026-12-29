@@ -5,7 +5,7 @@ from __future__ import annotations
 def patch_confirm_ignore_deadline():
     """注入缺陷：confirm 不再校验 15 分钟确认截止时间。
 
-    效果：TC-009「超过 15 分钟确认应被拒绝」失败——超时后仍能确认接单并生成订单。
+    效果：「确认截止时间」聚类 4 条用例（TC-034/035/036/037）失败——超时后仍能确认接单并生成订单。
     返回还原函数。
     """
     from .sut import waitlist_service as ws

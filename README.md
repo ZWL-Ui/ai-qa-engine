@@ -13,7 +13,7 @@
 
 | 环节 | Agent | AI 做什么 | 产物 |
 |---|---|---|---|
-| 用例生成 | casegen | 读需求文档 → 生成 16 条结构化用例（含状态机全分支与时间门槛边界） | generated_cases.json |
+| 用例生成 | casegen | 读需求文档 → 生成 82 条结构化用例（含状态机全分支与时间门槛边界） | generated_cases.json |
 | 执行辅助 | triage | 失败按聚类给候选根因、排除依据、回归建议（无失败零调用） | triage.md |
 | 结果分析 | reporter | 结论摘要 + 放行建议（放行/有条件放行/阻塞） | report.md |
 
@@ -21,7 +21,7 @@
 
 - **数据与叙事分离**：通过率、聚类数、根因命中率等数字全部由管线真实计算，LLM 只负责解读，杜绝「模型编数字」；
 - **可判定验收**：buggy 场景注入已知缺陷，AI 根因是否命中可机器判定（根因命中率 100%）；
-- **人机协同**：AI 生成后经人工评审节点（驳回 TC-016），评审记录留痕；
+- **人机协同**：AI 生成后经人工评审节点（驳回 2 条并发专项用例），评审记录留痕；
 - **双通道 LLM**：内置离线 Mock Provider（零密钥、确定性），一行环境变量切换到任意 OpenAI 兼容服务（DeepSeek / Qwen / Ollama…）。
 
 ## 快速开始
@@ -42,9 +42,9 @@ python3 scripts/verify.py              # 26/26 项验收通过 → 退出码 0
 预期输出（缺陷场景）：
 
 ```text
-AI 生成用例    : 16 条
-人工评审后执行  : 15 条（驳回 1 条）
-执行结果       : 14 通过 / 1 失败，通过率 93.33%
+AI 生成用例    : 82 条
+人工评审后执行  : 80 条（驳回 2 条）
+执行结果       : 76 通过 / 4 失败，通过率 95.00%
 失败聚类       : 确认截止时间
 AI 根因命中率   : 100.00%
 ```
@@ -85,7 +85,7 @@ stateDiagram-v2
     CONFLICT --> [*]
 ```
 
-7 状态 × 15 条流转，每条标注消息 type；**只有状态 2 才生成订单**——状态与订单强一致是资金链路类需求的验收红线。
+7 状态 × 80 条流转，每条标注消息 type；**只有状态 2 才生成订单**——状态与订单强一致是资金链路类需求的验收红线。
 
 ### 图 2 · 端到端时序：一次 buggy 运行的完整交互
 
@@ -102,13 +102,13 @@ sequenceDiagram
 
     P->>CG: 需求文档 waitlist_req.md
     CG->>L: Prompt + MOCK_KEY（mock 读夹具）
-    L-->>CG: 16 条结构化用例
+    L-->>CG: 82 条结构化用例
     CG-->>P: cases JSON（Schema 校验通过）
-    P->>P: 人工评审：驳回 TC-016
-    P->>R: 执行 15 条用例
+    P->>P: 人工评审：驳回 TC-049 / TC-050
+    P->>R: 执行 80 条用例
     R->>SUT: register / algorithm_callback / confirm ...
     SUT-->>R: 状态 + 消息流水
-    R-->>P: results.json（14 通过 / 1 失败）
+    R-->>P: results.json（76 通过 / 4 失败）
     alt 存在失败（buggy）
         P->>T: 失败明细（feature 聚类）
         T->>L: 聚类 payload
@@ -128,9 +128,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    A["注入已知缺陷<br/>confirm 跳过 15min 截止校验"] --> B["执行 15 条用例"]
-    B --> C["TC-009 失败<br/>超时确认竟生成订单"]
-    C --> D["feature 聚类<br/>『确认截止时间』×1"]
+    A["注入已知缺陷<br/>confirm 跳过 15min 截止校验"] --> B["执行 80 条用例"]
+    B --> C["确认截止聚类 4 条失败<br/>超时确认仍生成订单"]
+    C --> D["feature 聚类<br/>『确认截止时间』×4"]
     D --> E["AI 根因分析<br/>候选① _check_deadline 校验缺失"]
     E --> F{"与注入缺陷比对"}
     F -->|"命中"| G["根因命中率 = 1/1 = 100%"]
@@ -173,9 +173,9 @@ export AITEST_MODEL=deepseek-chat
 
 | 指标 | 实测值（机器可验证） |
 |---|---|
-| AI 用例生成 | 16 条 / 8 个业务聚类 / 3 处时间门槛 |
-| 人工评审驳回率 | 1/16 = 6.25% |
-| 通过率 | healthy 100% · buggy 93.33% |
+| AI 用例生成 | 82 条 / 10 个业务聚类 / 3 处时间门槛 |
+| 人工评审驳回率 | 2/82 = 2.44% |
+| 通过率 | healthy 100% · buggy 95.00% |
 | AI 根因命中率 | buggy 1/1 = 100%（注入缺陷已知） |
 | 无失败零调用 | healthy 场景 triage 不调用 LLM |
 
@@ -216,7 +216,7 @@ export AITEST_MODEL=deepseek-chat
 ## 工程约定
 
 - 核心管线**零第三方依赖**（纯 Python 标准库）；`requirements.txt` 仅含 pytest（可选用）。
-- `make test` 运行仓库自带 16 条测试（14 条手写基线单测 + 2 条端到端验收）。
+- `make test` 运行仓库自带 82 条测试（14 条手写基线单测 + 2 条端到端验收）。
 - `outputs/` 不提交（gitignore），预生成的运行样例在 `examples/sample_out/`。
 
 ## License

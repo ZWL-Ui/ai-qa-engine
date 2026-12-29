@@ -34,20 +34,22 @@ def collect_checks(out_root):
         results = _load_json(d / "results.json")
         report = _read(d / "report.md")
         triage = _read(d / "triage.md")
-        add(name + "/AI生成16条用例", results["generated"] == 16, "generated=%d" % results["generated"])
-        add(name + "/人工评审生效(驳回TC-016)",
-            results["final"] == 15 and "TC-016" not in [c["case_id"] for c in results["cases"]])
+        add(name + "/AI生成82条用例", results["generated"] == 82, "generated=%d" % results["generated"])
+        add(name + "/人工评审生效(驳回TC-049/TC-050)",
+            results["final"] == 80 and "TC-049" not in [c["case_id"] for c in results["cases"]]
+            and "TC-050" not in [c["case_id"] for c in results["cases"]])
         if name == "healthy":
             add("healthy/全部通过", results["failed"] == 0, "failed=%d" % results["failed"])
             add("healthy/报告通过率100%", "100.00%" in report)
             add("healthy/无失败时跳过AI分析", "无失败用例" in triage)
         else:
-            add("buggy/恰好1条失败", results["failed"] == 1, "failed=%d" % results["failed"])
-            add("buggy/失败用例为TC-009",
-                any(c["case_id"] == "TC-009" and c["status"] == "fail" for c in results["cases"]))
+            add("buggy/恰好4条失败", results["failed"] == 4, "failed=%d" % results["failed"])
+            add("buggy/失败均为确认截止时间聚类",
+                sorted({c["case_id"] for c in results["cases"] if c["status"] == "fail"}) == ["TC-034", "TC-035", "TC-036", "TC-037"]
+                and all(c["feature"] == "确认截止时间" for c in results["cases"] if c["status"] == "fail"))
             add("buggy/AI根因命中(确认截止校验)",
-                ("确认截止" in triage or "_check_deadline" in triage) and "TC-009" in triage)
-            add("buggy/报告通过率93.33%", "93.33%" in report)
+                ("确认截止" in triage or "_check_deadline" in triage) and "TC-034" in triage)
+            add("buggy/报告通过率95.00%", "95.00%" in report)
             add("buggy/根因命中率100%", "根因命中率" in report and "100.00%" in report)
     return checks
 

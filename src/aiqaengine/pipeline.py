@@ -24,8 +24,8 @@ def _read_json(path):
 def run_pipeline(*, scenario="healthy", out_dir="outputs", provider=None):
     """跑一次完整管线，产物写入 out_dir/scenario/。
 
-    healthy：无缺陷，15/15 通过；
-    buggy：注入「confirm 忽略确认截止校验」缺陷，TC-009 失败并触发 AI 根因分析。
+    healthy：无缺陷，80/80 通过；
+    buggy：注入「confirm 忽略确认截止校验」缺陷，确认截止聚类 4 条用例失败并触发 AI 根因分析。
     """
     if scenario not in SCENARIOS:
         raise ValueError("scenario 必须是 %s" % (SCENARIOS,))
